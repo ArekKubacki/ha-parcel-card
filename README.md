@@ -157,7 +157,7 @@ Dodaj zasób Lovelace:
 Przy ręcznych aktualizacjach warto zmieniać wersję w URL:
 
 ```text
-/local/community/parcel-card/parcel-card.js?v=1.10.6
+/local/community/parcel-card/parcel-card.js?v=1.10.7
 ```
 
 ---
@@ -258,6 +258,8 @@ Jeżeli suma wynosi `0`, sekcja jest ukrywana. Jeżeli suma jest większa niż `
 ```text
 Listy w skrzynce: 2 szt.
 ```
+
+Kliknięcie w wiersz otwiera standardowe okno szczegółów encji (More Info) Home Assistant. Przy kilku encjach wiersz rozwija listę, z której można wybrać konkretną encję.
 
 ---
 
@@ -882,7 +884,7 @@ Dlatego:
 Po aktualizacji możesz wymusić przeładowanie zasobu:
 
 ```text
-/local/community/parcel-card/parcel-card.js?v=1.10.6
+/local/community/parcel-card/parcel-card.js?v=1.10.7
 ```
 
 Jeżeli InPost nie pokazuje szczegółów, sprawdź czy wybrana encja posiada `do_odbioru` i `w_drodze`.
@@ -965,7 +967,7 @@ Nazwy i znaki towarowe należą do ich właścicieli.
 # 📄 Aktualna wersja
 
 ```text
-1.10.1
+1.10.7
 ```
 
 ---
