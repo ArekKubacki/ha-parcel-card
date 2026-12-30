@@ -2,6 +2,12 @@
 
 All notable changes to HA Parcel Card are documented here.
 
+## 1.10.7
+
+- Mailbox summary opens the native Home Assistant More Info dialog for the configured entity.
+- When multiple mailbox entities are configured, select an individual entity from the expandable summary.
+- Existing mailbox count and automatic hiding when the sum is zero are unchanged.
+
 ## 1.10.6
 
 - Fixed ORLEN Paczka sender rendering when Shipment Tracking returns `nadawca` as a structured object.
