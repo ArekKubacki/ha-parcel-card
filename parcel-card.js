@@ -1,5 +1,5 @@
 (() => {
-  const CARD_VERSION = "1.10.6";
+  const CARD_VERSION = "1.10.7";
 
   const STATUS_META = {
     AVAILABLE_FOR_PICKUP: { label: "Do odbioru", icon: "mdi:archive-check" },
@@ -773,7 +773,8 @@
         : null;
       const mail = this._config.mail_entities.map((entityId) => ({
         entity: entityId,
-        state: this._hass.states?.[entityId]?.state ?? ""
+        state: this._hass.states?.[entityId]?.state ?? "",
+        name: this._hass.states?.[entityId]?.attributes?.friendly_name ?? ""
       }));
 
       return JSON.stringify({
@@ -2934,16 +2935,74 @@
       `;
     }
 
+    _openMailMoreInfo(entityId) {
+      if (!this._config.mail_entities.includes(entityId) ||
+          !this._hass?.states?.[entityId]) return;
+
+      this.dispatchEvent(new CustomEvent("hass-more-info", {
+        detail: { entityId },
+        bubbles: true,
+        composed: true
+      }));
+    }
+
+    _bindMailMoreInfo() {
+      this.shadowRoot
+        .querySelectorAll("[data-mail-more-info]")
+        .forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.stopPropagation();
+            this._openMailMoreInfo(button.dataset.mailMoreInfo);
+          });
+        });
+    }
+
     _renderMailRow(count) {
       if (count <= 0) return "";
-      return `
-        <div class="summary-row">
+      const entities = [...new Set(this._config.mail_entities)]
+        .filter((entityId) => this._hass?.states?.[entityId]);
+      const content = `
           <span class="summary-icon summary-ha-icon">
             <ha-icon icon="mdi:mailbox-up-outline"></ha-icon>
           </span>
           <span><b>Listy w skrzynce:</b> <b>${count}</b> szt.</span>
-        </div>
       `;
+
+      if (entities.length === 1) {
+        return `
+          <button type="button" class="summary-row mail-more-info"
+                  data-mail-more-info="${this._e(entities[0])}">
+            ${content}
+          </button>
+        `;
+      }
+
+      if (entities.length > 1) {
+        const open = this.shadowRoot?.querySelector(".mail-entities")?.open;
+        return `
+          <details class="mail-entities" ${open ? "open" : ""}>
+            <summary class="summary-row mail-more-info">
+              ${content}
+              <ha-icon class="mail-chevron" icon="mdi:chevron-down"></ha-icon>
+            </summary>
+            <div class="mail-entity-list">
+              ${entities.map((entityId) => {
+                const state = this._hass.states[entityId];
+                const name = state.attributes?.friendly_name || entityId;
+                return `
+                  <button type="button" class="summary-row mail-more-info"
+                          data-mail-more-info="${this._e(entityId)}">
+                    <span>${this._e(name)}</span>
+                    <b>${this._e(state.state)}</b>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </details>
+        `;
+      }
+
+      return `<div class="summary-row">${content}</div>`;
     }
 
     _renderCarrierButtons(groups) {
@@ -3546,6 +3605,56 @@
             line-height:1.35;
           }
 
+          .mail-more-info {
+            appearance:none;
+            width:100%;
+            border:0;
+            border-radius:4px;
+            padding:0;
+            background:transparent;
+            color:inherit;
+            font-family:inherit;
+            text-align:left;
+            cursor:pointer;
+          }
+
+          .mail-more-info:hover {
+            background:var(--secondary-background-color);
+          }
+
+          .mail-more-info:focus-visible {
+            outline:2px solid var(--primary-color);
+            outline-offset:2px;
+          }
+
+          .mail-entities summary {
+            list-style:none;
+          }
+
+          .mail-entities summary::-webkit-details-marker {
+            display:none;
+          }
+
+          .mail-chevron {
+            --mdc-icon-size:16px;
+            margin-left:auto;
+          }
+
+          .mail-entities[open] .mail-chevron {
+            transform:rotate(180deg);
+          }
+
+          .mail-entity-list {
+            display:grid;
+            gap:4px;
+            margin:4px 0 0 24px;
+          }
+
+          .mail-entity-list button {
+            justify-content:space-between;
+            padding:4px;
+          }
+
           .summary-icon {
             width:18px;
             flex:0 0 18px;
@@ -3997,6 +4106,7 @@
       `;
 
       this._lastSignature = this._stateSignature();
+      this._bindMailMoreInfo();
 
       this.shadowRoot
         .querySelectorAll(".parcel-group-button")
