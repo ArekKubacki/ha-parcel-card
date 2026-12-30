@@ -1,0 +1,43 @@
+name: Create v1.10.7 release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/release-v1.10.7.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate JavaScript syntax
+        run: node --check parcel-card.js
+
+      - name: Test mailbox More Info
+        run: node --test tests/mail-more-info.test.cjs
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.10.7 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v1.10.7 already exists."
+            exit 0
+          fi
+
+          gh release create v1.10.7 parcel-card.js \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "v1.10.7" \
+            --notes "HA Parcel Card v1.10.7
+
+          - Clicking the mailbox summary opens native Home Assistant More Info.
+          - With multiple mailbox entities, select the entity from an expandable list.
+          - Zero-count hiding is unchanged."
